@@ -62,13 +62,41 @@ BB.combatHTML = function (G) {
     ['buff', C.powers.winds || 0, 'Trade Winds'], ['buff', C.powers.animal || 0, 'Balloon Animal'],
     ['buff', C.powers.updraft || 0, 'Updraft']
   ]);
+  const living = C.foes.filter(f => f.hp > 0);
+  const targetedIdx = (G.aimedFoe !== null && living.some(f => f.idx === G.aimedFoe))
+    ? G.aimedFoe : (living[0] ? living[0].idx : -1);
+  /* Counter banner: name the first attacking foe's intent and the exact
+     counters in hand / on the gauges, so the plan reads at a glance. */
+  const threat = living.find(f => f.intent.t === 'attack' || f.intent.t === 'multi') || living[0];
+  let counterText = '';
+  if (threat) {
+    const sky = C.hand.find(inst => inst.id === 'skyward');
+    const blockVal = (sky ? BB.cardFx(sky).block : 6) + C.gust;
+    const counters = ['block with Skyward Guard (' + blockVal + ')'];
+    if (threat.pop > 0) counters.push('burst its ' + threat.pop + ' POP for ' + (threat.pop * 6));
+    counters.push(C.gust > 0 ? 'spend ' + C.gust + ' GUST' : 'bank GUST');
+    const join = counters.length > 1
+      ? counters.slice(0, -1).join(', ') + ', or ' + counters[counters.length - 1]
+      : counters[0];
+    if (threat.intent.t === 'attack' || threat.intent.t === 'multi') {
+      const per = threat.intent.v + (threat.str || 0) + (threat.charged ? 8 : 0);
+      const hits = threat.intent.t === 'multi' ? threat.intent.hits : 1;
+      counterText = esc(threat.name) + ' attacks for ' + (hits > 1 ? per + ' x ' + hits : per)
+        + ' \u2014 ' + join + '!';
+    } else {
+      counterText = esc(threat.name) + ': ' + BB.intentText(threat.intent, threat).label
+        + ' \u2014 ' + join + '!';
+    }
+  }
   const foes = C.foes.map(foe => {
     const intent = BB.intentText(foe.intent, foe);
     const hpPct = Math.max(0, Math.round(100 * foe.hp / foe.maxhp));
     const targetable = G.selectedCard !== null && foe.hp > 0;
     return `<div class="foe ${foe.defId === 'stormking' ? 'boss' : ''} ${foe.hp <= 0 ? 'dead' : ''}
-        ${targetable ? 'targetable' : ''} ${G.aimedFoe === foe.idx ? 'aimed' : ''} ${foe.flash ? 'hitflash' : ''}"
+        ${targetable ? 'targetable' : ''} ${G.aimedFoe === foe.idx ? 'aimed' : ''}
+        ${foe.idx === targetedIdx ? 'targeted' : ''} ${foe.flash ? 'hitflash' : ''}"
         data-action="foe" data-arg="${foe.idx}">
+      ${foe.idx === targetedIdx ? '<div class="targettag">&#9673; TARGET</div>' : ''}
       <div class="intent ${intent.cls}"><span class="ic">${BB.intentIcon(foe.intent)}</span>${intent.label}</div>
       ${BB.foeSVG(foe.art)}
       ${floatersHTML(G, 'foe' + foe.idx)}
@@ -99,6 +127,7 @@ BB.combatHTML = function (G) {
     </div>
     <div id="foes">${foes}</div>
   </div>
+  ${counterText ? `<div id="counterbanner">${counterText}</div>` : ''}
   <div id="guststrip">
     <div class="gustlabel">&#127788; GUST <b>${C.gust}/10</b></div>
     <div class="gusttrack"><div class="gustfill" style="width:${C.gust * 10}%"></div></div>
@@ -108,6 +137,8 @@ BB.combatHTML = function (G) {
   </div>
   <div id="bottom">
     <div class="sidepanel">
+      <div class="turnlabel">Turn ${C.turn}</div>
+      <div class="turnhint">click a card, then a target</div>
       <div class="energylabel">ENERGY</div>
       <div class="orbs">${orbs}</div>
       <div class="orbnum">${C.energy}<small>/${C.maxEnergy}</small></div>

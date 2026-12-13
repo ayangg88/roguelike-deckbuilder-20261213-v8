@@ -68,7 +68,7 @@
     white-space: nowrap; border-radius: 999px; padding: 6px 12px; box-shadow: 0 3px 0 #c9a8ff; transition: transform .08s, box-shadow .08s; }
   .tbtn:hover { transform: translateY(-1px); } .tbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #c9a8ff; }
   /* ---------- combat scene ---------- */
-  #scene { position: absolute; left: 0; right: 0; top: 54px; height: 404px; z-index: 5; }
+  #scene { position: absolute; left: 0; right: 0; top: 54px; height: 356px; z-index: 5; }
   #scene.shake { animation: shake .38s ease; }
   @keyframes shake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-9px,3px); }
     45% { transform: translate(8px,-4px); } 70% { transform: translate(-5px,-2px); } }
@@ -76,7 +76,7 @@
     background: rgba(255,255,255,.94); border: 3px solid #ffd76a; color: #7a3b12; font-weight: 900; font-size: 17px;
     border-radius: 999px; padding: 6px 22px; box-shadow: 0 4px 14px rgba(150,90,20,.25); white-space: nowrap; }
   .hintbanner b { color: #c22e5a; }
-  #hero { position: absolute; left: 6px; bottom: 2px; width: 348px; height: 372px; z-index: 6; animation: bob 3.4s ease-in-out infinite; }
+  #hero { position: absolute; left: 14px; bottom: 2px; width: 306px; height: 326px; z-index: 6; animation: bob 3.4s ease-in-out infinite; }
   #hero svg, .foe svg { width: 100%; height: 100%; overflow: visible; }
   .nameplate { position: absolute; left: 50%; transform: translateX(-50%); bottom: -4px; z-index: 9;
     background: #fff; border: 3px solid #ffb3c8; border-radius: 14px; padding: 3px 14px 5px; text-align: center;
@@ -93,12 +93,12 @@
   .chip.block { background: #2f9be8; } .chip.pop { background: #ff5d7e; } .chip.vuln { background: #e8542f; }
   .chip.weak { background: #8a5aa8; } .chip.soak { background: #1fb6c9; } .chip.str { background: #f29900; }
   .chip.lift { background: #37b24d; } .chip.buff { background: #7048e8; }
-  #foes { position: absolute; right: 8px; bottom: 0; width: 918px; height: 404px; display: flex;
+  #foes { position: absolute; right: 8px; bottom: 0; width: 918px; height: 356px; display: flex;
     align-items: flex-end; justify-content: space-around; z-index: 6; }
-  .foe { position: relative; width: 292px; height: 336px; flex: none; animation: bob2 3.8s ease-in-out infinite;
+  .foe { position: relative; width: 256px; height: 290px; flex: none; animation: bob2 3.8s ease-in-out infinite;
     transition: filter .15s, transform .15s; border-radius: 24px; }
   .foe:nth-child(2) { animation-delay: -1.3s; } .foe:nth-child(3) { animation-delay: -2.4s; }
-  .foe.boss { width: 440px; height: 338px; }
+  .foe.boss { width: 392px; height: 292px; }
   .foe.targetable { cursor: pointer; }
   .foe.targetable:hover, .foe.aimed { filter: drop-shadow(0 0 16px rgba(255,61,110,.85)) brightness(1.06); }
   .foe.hitflash { animation: hitf .32s ease; }
@@ -120,9 +120,26 @@
   .foe.boss > svg { transform: translateY(14px); }
   @keyframes floatup { 0% { opacity: 0; transform: translateY(14px) scale(.7); } 18% { opacity: 1; transform: translateY(0) scale(1.18); }
     35% { transform: translateY(-8px) scale(1); } 100% { opacity: 0; transform: translateY(-74px) scale(.96); } }
-  .phasebanner { position: absolute; left: 36%; top: 306px; transform: translateX(-50%) rotate(-2deg); z-index: 25;
+  .phasebanner { position: absolute; left: 36%; top: 208px; transform: translateX(-50%) rotate(-2deg); z-index: 25;
     background: linear-gradient(90deg,#ff3d6e,#ff8a3c); color: #fff; font-weight: 900; font-size: 27px; letter-spacing: 1px;
     border: 4px solid #fff; border-radius: 18px; padding: 8px 34px; box-shadow: 0 10px 30px rgba(164,19,60,.45); white-space: nowrap; }
+
+  /* counter banner: intent -> counter, dark plum strip above the GUST gauge */
+  #counterbanner { position: absolute; left: 0; right: 0; top: 410px; height: 48px; z-index: 15;
+    display: flex; align-items: center; justify-content: center; padding: 0 24px;
+    background: linear-gradient(90deg, #34104f, #4a1668 50%, #34104f); color: #fff;
+    font-weight: 900; font-size: 18px; letter-spacing: .2px; text-align: center; white-space: nowrap;
+    border-top: 3px solid #ff8fab; box-shadow: 0 6px 18px rgba(52,16,79,.4); text-shadow: 0 2px 4px rgba(0,0,0,.45); }
+  .foe.targeted::before { content: ""; position: absolute; inset: 40px -8px -8px -8px; z-index: 12;
+    border: 4px dashed #ff2e7e; border-radius: 28px; pointer-events: none;
+    filter: drop-shadow(0 0 6px rgba(255,46,126,.65)); }
+  .targettag { position: absolute; left: -2px; top: 30px; z-index: 13; background: #ff2e7e; color: #fff;
+    font-weight: 900; font-size: 12.5px; letter-spacing: 1.2px; border: 2.5px solid #fff; border-radius: 999px;
+    padding: 2px 11px; box-shadow: 0 4px 10px rgba(184,31,77,.5); }
+  .turnlabel { font-weight: 900; font-size: 27px; color: #34104f; line-height: 1;
+    background: #fff; border: 3px solid #ff8fab; border-radius: 999px; padding: 4px 20px;
+    box-shadow: 0 3px 0 #ff8fab; white-space: nowrap; }
+  .turnhint { font-weight: 800; font-size: 13px; color: #7a3b8f; white-space: nowrap; margin-top: -3px; }
   /* ---------- GUST synergy strip ---------- */
   #guststrip { position: absolute; left: 0; right: 0; top: 458px; height: 42px; z-index: 15;
     display: flex; align-items: center; justify-content: center; gap: 16px;
