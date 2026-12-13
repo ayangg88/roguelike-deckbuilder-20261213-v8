@@ -103,7 +103,7 @@ BB.burstPop = function (G, foe, perPop) {
   if (!foe || foe.pop <= 0 || foe.hp <= 0) return;
   const pops = foe.pop; foe.pop = 0;
   floater(G, 'foe' + foe.idx, 'POP x' + pops + '!', 'gust');
-  BB.damageFoe(G, foe, pops * (perPop || 4), { pop: true });
+  BB.damageFoe(G, foe, pops * (perPop || 6), { pop: true }); /* POP always bursts for 6 each */
 };
 BB.damagePlayer = function (G, amount, source) {
   const C = G.combat;
@@ -157,7 +157,10 @@ BB.playCard = function (G, handIdx, targetIdx) {
     floater(G, 'hero', def.name + '!', 'good'); sound(G, 'relic');
     C.hint = '<b>' + def.name + '</b> is humming for the rest of this fight.';
   }
-  /* GUST: the whole gauge rides on your next Attack, then empties. */
+  /* GUST: the whole gauge rides on your next Attack (+1 dmg per GUST,
+     e.g. Gust Rider deals 6 + GUST), then empties. Skills like Skyward
+     Guard read the gauge for Block without spending it. */
+  const gustBefore = C.gust;
   let gustBonus = 0;
   if (def.type === 'attack' && C.gust > 0) {
     gustBonus = C.gust + (hasRelic(G, 'war-drum') ? 5 : 0);
@@ -180,8 +183,8 @@ BB.playCard = function (G, handIdx, targetIdx) {
       victims.forEach(f => {
         let dmg = fx.dmg + C.str;
         if (h === 0) dmg += gustBonus + C.nextBonus;
-        if (fx.gustScale) dmg += C.gust * fx.gustScale;
-        if (fx.gustBonus && C.gust >= 5) dmg += fx.gustBonus;
+        if (fx.popScale) dmg += f.pop * fx.popScale; /* Barrage: +2 per POP, every hit */
+        if (fx.gustBonus && gustBefore >= 5) dmg += fx.gustBonus;
         if (C.weak > 0) dmg = Math.floor(dmg * 0.75);
         BB.damageFoe(G, f, dmg);
         if (fx.popPerHit && f.hp > 0) f.pop += fx.popPerHit;
@@ -192,15 +195,15 @@ BB.playCard = function (G, handIdx, targetIdx) {
       const others = livingFoes(C).filter(f => f !== target);
       if (others.length) BB.damageFoe(G, others[0], fx.bounce + C.str);
     }
-    if (fx.burst && target) BB.burstPop(G, target, fx.burstDmg || 4);
-  } else if (fx.burst && target) BB.burstPop(G, target, fx.burstDmg || 4);
+    if (fx.burst && target) BB.burstPop(G, target, fx.burstDmg || 6);
+  } else if (fx.burst && target) BB.burstPop(G, target, fx.burstDmg || 6);
   if (fx.pop) targets.forEach(f => { if (f.hp > 0) { f.pop += fx.pop; floater(G, 'foe' + f.idx, '+' + fx.pop + ' POP', 'gust'); } });
   if (fx.vuln) targets.forEach(f => { f.vuln += fx.vuln; });
   if (fx.weak) targets.forEach(f => { f.weak += fx.weak; });
   if (fx.soak) targets.forEach(f => { f.soak += fx.soak; });
   if (def.type === 'attack' && C.powers.animal && target && target.hp > 0) target.pop += C.powers.animal;
   if (def.type === 'attack' && C.powers.lungs) BB.gainGust(G, 1);
-  if (fx.block) BB.gainBlock(G, fx.block);
+  if (fx.block) BB.gainBlock(G, fx.block + (fx.blockPerGust ? C.gust * fx.blockPerGust : 0));
   if (fx.lift) {
     if (!fx.block) BB.gainBlock(G, 4 * fx.lift);
     if (hasRelic(G, 'rainbow-ribbon')) C.playerBlock += 2 * fx.lift;
@@ -235,7 +238,7 @@ BB.usePotion = function (G, potionIdx) {
   if (fx.draw) BB.drawCards(G, fx.draw);
   if (fx.heal) BB.healPlayer(G, fx.heal);
   if (fx.dmgAll) livingFoes(C).forEach(f => BB.damageFoe(G, f, fx.dmgAll));
-  if (fx.popAllBurst) livingFoes(C).forEach(f => { f.pop += fx.popAllBurst; BB.burstPop(G, f, 4); });
+  if (fx.popAllBurst) livingFoes(C).forEach(f => { f.pop += fx.popAllBurst; BB.burstPop(G, f, 6); });
   C.hint = 'You quaff the <b>' + BB.POTION_BY_ID[id].name + '</b>. Tastes like victory.';
   BB.checkCombatEnd(G);
   return true;

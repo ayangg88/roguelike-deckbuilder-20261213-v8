@@ -103,8 +103,8 @@ BB.combatHTML = function (G) {
     <div class="gustlabel">&#127788; GUST <b>${C.gust}/10</b></div>
     <div class="gusttrack"><div class="gustfill" style="width:${C.gust * 10}%"></div></div>
     <div class="gustnote">${C.gust > 0
-      ? 'next Attack hits <b>+' + C.gust + '</b> harder!'
-      : 'bank wind with GUST cards \u2014 next Attack hits harder!'}</div>
+      ? 'Gust Rider hits <b>' + (6 + C.gust) + '</b>! Skyward blocks <b>' + (6 + C.gust) + '</b>! Any Attack +<b>' + C.gust + '</b>.'
+      : 'bank GUST: Gust Rider hits <b>6 + GUST</b>, Skyward blocks <b>6 + GUST</b>!'}</div>
   </div>
   <div id="bottom">
     <div class="sidepanel">
@@ -133,8 +133,8 @@ BB.mapHTML = function (G) {
       const up = BB.nodeById(map, nid);
       const active = node.id === G.currentNode && reachable.has(nid);
       lines += `<path d="M ${node.x} ${node.y} Q ${(node.x + up.x) / 2} ${(node.y + up.y) / 2 - 18} ${up.x} ${up.y}"
-        fill="none" stroke="${active ? '#ff3d6e' : '#ffffff'}" stroke-width="${active ? 6 : 4.5}"
-        stroke-dasharray="${active ? '0' : '2 11'}" stroke-linecap="round" opacity="${active ? 0.95 : 0.85}"/>`;
+        fill="none" stroke="${active ? '#d90452' : '#4a256e'}" stroke-width="${active ? 7 : 5.5}"
+        stroke-dasharray="${active ? '0' : '2 10'}" stroke-linecap="round" opacity="${active ? 1 : 0.72}"/>`;
     });
   });
   const nodes = map.all.map(node => {

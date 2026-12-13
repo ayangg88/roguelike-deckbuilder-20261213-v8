@@ -12,11 +12,12 @@ Soak", "Gains 12 Block"), so every turn is a puzzle you can read.
 
 ## The three synergies
 
-- **GUST** — bank wind on the gauge under the battlefield. Your next Attack
-  hits **+GUST** harder, then the gauge empties. Hoard it for a Sky Lance, or
-  spend it on Block with Tailwind Trade.
-- **POP** — stick balloon marks on foes, then burst them for 4 damage each
-  (more with The Grand Pop). Balloon Barrage sticks one per hit.
+- **GUST** — bank wind on the gauge under the battlefield. Each GUST adds
+  **+1 damage** to your next Attack (Gust Rider deals **6 + GUST**), then the
+  gauge empties. Skyward Guard instead blocks for **6 + GUST** and keeps it.
+- **POP** — stick balloon marks on foes, then burst them for **6 damage
+  each**. Balloon Barrage deals 4 three times, **+2 per POP** on its target
+  on every hit, so POP stacked first pays off three times over.
 - **LIFT** — rising air: gain Block *and* draw a card. Chain LIFT cards to
   cycle your whole deck in one glorious thermal.
 
